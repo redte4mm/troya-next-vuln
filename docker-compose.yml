@@ -1,0 +1,48 @@
+# =====================================================================
+# VERSI RENTAN — HANYA untuk pelatihan lokal. JANGAN diekspos ke internet.
+#   Aplikasi   -> http://localhost:8985
+#   phpMyAdmin -> http://localhost:8988  (SENGAJA diekspos: A05 misconfig)
+# =====================================================================
+services:
+  db:
+    image: mysql:8.0
+    container_name: troya_vuln_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "csirt_db123!"
+      MYSQL_DATABASE: csirt
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pcsirt_db123!"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - dbdata:/var/lib/mysql
+
+  app:
+    build: .
+    container_name: troya_vuln_app
+    restart: unless-stopped
+    environment:
+      # VULN: aplikasi konek sebagai ROOT (over-privileged) + secret di compose.
+      DATABASE_URL: "mysql://root:csirt_db123!@db:3306/csirt"
+    ports:
+      - "8985:8985"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  pma:
+    image: phpmyadmin/phpmyadmin
+    container_name: troya_vuln_pma
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db
+      PMA_ARBITRARY: 1
+    ports:
+      - "8988:80"
+    depends_on:
+      - db
+
+volumes:
+  dbdata:

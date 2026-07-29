@@ -1,0 +1,59 @@
+// Prisma schema CSIRT Kota Troya. Tabel & kolom mengikuti basis data csirt.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Berita {
+  id_berita Int      @id @default(autoincrement())
+  judul     String   @db.VarChar(100)
+  isi       String   @db.Text
+  foto      String   @db.VarChar(200)
+  tanggal   DateTime @db.Date
+  sumber    String   @db.VarChar(100)
+
+  @@map("berita")
+}
+
+model Galeri {
+  id_galeri Int      @id @default(autoincrement())
+  judul     String   @db.VarChar(100)
+  isi       String   @db.Text
+  foto      String   @db.VarChar(100)
+  tanggal   DateTime @db.Date
+  author    String   @db.VarChar(100)
+
+  @@map("galeri")
+}
+
+model LaporanInsiden {
+  id            Int       @id @default(autoincrement())
+  nama          String    @db.VarChar(100)
+  email         String    @db.VarChar(100)
+  nomor_hp      String    @db.VarChar(20)
+  instansi      String    @db.VarChar(100)
+  jabatan       String    @db.VarChar(100)
+  jenis_insiden String    @db.VarChar(50)
+  deskripsi     String    @db.Text
+  bukti_file    String    @db.VarChar(255)
+  ktp_file      String    @db.VarChar(255)
+  tanggal       DateTime  @db.DateTime(0)
+  status        String    @db.VarChar(20)
+  catatan       String?   @db.Text
+  created_at    DateTime? @default(now()) @db.Timestamp(0)
+
+  @@map("laporan_insiden")
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  username String @db.VarChar(30)
+  password String @db.VarChar(200)
+
+  @@map("login")
+}
